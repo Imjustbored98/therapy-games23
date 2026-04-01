@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لعبة حل المشاكل</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            direction: rtl;
+            font-family: 'Arial', 'Droid Arabic Kufi', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            text-align: right;
+        }
+
+        body {
+            padding: 10px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            max-width: 800px;
+            width: 100%;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .header-title {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .header-subtitle {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 25px;
+            min-height: 500px;
+        }
+
+        .screen {
+            display: none !important;
+        }
+
+        .screen.active {
+            display: block !important;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .welcome-emoji {
+            font-size: 80px;
+            text-align: center;
+            margin-bottom: 20px;
+            animation: bounce 1.5s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .welcome-title {
+            font-size: 32px;
+            color: #667eea;
+            margin-bottom: 15px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .welcome-text {
+            font-size: 18px;
+            color: #555;
+            margin-bottom: 20px;
+            line-height: 1.6;
+            text-align: center;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 14px 30px;
+            font-size: 18px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            margin: 8px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-primary {
+            width: 100%;
+            max-width: 300px;
+            display: block;
+            margin: 15px auto;
+            font-size: 20px;
+            padding: 16px;
+        }
+
+        .level-title {
+            font-size: 20px;
+            color: #667eea;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .situation-box {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            border-left: 5px solid #667eea;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            line-height: 1.8;
+            font-size: 16px;
+            color: #333;
+        }
+
+        .question-box {
+            background: #f0f4ff;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            border: 2px solid #667eea;
+            font-size: 18px;
+            color: #333;
+            font-weight: bold;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn-yes {
+            background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
+            color: #333;
+            min-width: 120px;
+            font-size: 18px;
+            padding: 12px 25px;
+        }
+
+        .btn-no {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            color: #333;
+            min-width: 120px;
+            font-size: 18px;
+            padding: 12px 25px;
+        }
+
+        .flip-card {
+            background-color: #f0f4ff;
+            width: 100%;
+            height: 120px;
+            perspective: 1000px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+
+        .flip-card.flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            text-align: center;
+            border-radius: 10px;
+        }
+
+        .flip-card-front {
+            background: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
+            color: #333;
+            font-weight: bold;
+            font-size: 16px;
+            border: 2px dashed #667eea;
+        }
+
+        .flip-card-back {
+            background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
+            color: #333;
+            font-size: 16px;
+            line-height: 1.6;
+            transform: rotateY(180deg);
+        }
+
+        .feelings-section {
+            margin-bottom: 20px;
+        }
+
+        .feelings-label {
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .feelings-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            font-size: 16px;
+            font-family: 'Arial', 'Droid Arabic Kufi', sans-serif;
+            direction: rtl;
+            text-align: right;
+        }
+
+        .solutions-section {
+            margin-bottom: 20px;
+        }
+
+        .solutions-instruction {
+            background: #fff3cd;
+            border-left: 5px solid #ffc107;
+            padding: 12px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #333;
+        }
+
+        .solutions-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .solution-row {
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            padding: 12px;
+            transition: all 0.2s;
+        }
+
+        .solution-row:hover {
+            border-color: #667eea;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
+        }
+
+        .solution-text {
+            font-size: 15px;
+            color: #333;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        .solution-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .choice-btn {
+            border: none;
+            border-radius: 8px;
+            padding: 10px 16px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .choice-btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .choice-appropriate {
+            background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
+            color: #333;
+        }
+
+        .choice-inappropriate {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            color: #333;
+        }
+
+        .solution-row.correct {
+            background: linear-gradient(135deg, #e8f5e9 0%, #f1f8e9 100%);
+            border-color: #4caf50;
+        }
+
+        .solution-row.incorrect {
+            background: linear-gradient(135deg, #fde2e4 0%, #fff1c1 100%);
+            border-color: #ef4444;
+        }
+
+        .solution-feedback {
+            margin-top: 10px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .positive-message {
+            background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            font-size: 16px;
+            color: #333;
+            line-height: 1.8;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .completion-message {
+            text-align: center;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .completion-emoji {
+            font-size: 60px;
+            margin-bottom: 15px;
+        }
+
+        .completion-text {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .end-emoji {
+            font-size: 100px;
+            text-align: center;
+            margin-bottom: 20px;
+            animation: bounce 1.5s infinite;
+        }
+
+        .end-title {
+            font-size: 36px;
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .end-text {
+            font-size: 20px;
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transition: width 0.3s ease;
+        }
+
+        .therapist-credit {
+            font-size: 12px;
+            color: #999;
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 15px;
+            border-top: 1px solid #ddd;
+        }
+
+        @media (max-width: 600px) {
+            .content {
+                padding: 15px;
+            }
+
+            .header-title {
+                font-size: 24px;
+            }
+
+            .solution-buttons {
+                flex-direction: column;
+            }
+
+            .choice-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-title">🎯 لعبة حل المشاكل 🎯</div>
+            <div class="header-subtitle">تَعَلَّمْ كَيْفَ تَتَعامَلُ مَعَ الْمَشاكِلِ بِحِكْمَةٍ!</div>
+        </div>
+
+        <div class="content">
+            <div class="screen active" id="welcomeScreen">
+                <div class="welcome-emoji">👋</div>
+                <div class="welcome-title">مُرَحَّبًا بِكَ!</div>
+                <p class="welcome-text">سَنَقْرَأُ مَعًا عِدَّةَ مَوَاقِفَ وَسَتُساعِدُنا عَلَى تَحْدِيدِ المَشاكِلِ وَاخْتِيارِ الحُلولِ الْمُناسِبَةِ.</p>
+                <button class="btn btn-primary" onclick="startGame()">ابْدَأْ اللُّعْبَةَ 🚀</button>
+                <div class="therapist-credit">إِعْدَادُ: آيَةُ أَبُو رَبِيعٍ</div>
+            </div>
+
+            <div class="screen" id="levelScreen"></div>
+
+            <div class="screen" id="endScreen">
+                <div class="end-emoji">🏆</div>
+                <div class="end-title">أَحْسَنْتَ!</div>
+                <div class="end-text">أَنْهَيْتَ اللُّعْبَةَ بِنَجاحٍ! 🎉</div>
+                <button class="btn btn-primary" onclick="location.reload()">ابْدَأْ مِنْ جَدِيدٍ</button>
+                <div class="therapist-credit">إِعْدَادُ: آيَةُ أَبُو رَبِيعٍ</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const levels = [
+            {
+                number: 1,
+                situation: "المَوْقِف: نَظَرَ خالِدٌ إِلَى زَمِيلَيْهِ اللَّذَيْنِ كانا يَجْلِسانِ قَرِيبًا مِنْهُ فِي الصَّفِّ، فَرَآهُما يَتَهامَسانِ، ثُمَّ يَنْظُرانِ إِلَيْهِ وَيَضْحَكانِ. شَعَرَ خالِدٌ بِالقَهْرِ وَالخَوْفِ وَالغَضَبِ.",
+                correctAnswer: "نَعَم",
+                reason: "لِأَنَّ خالِدًا شَعَرَ بِمَشاعِرَ سَلْبِيَّةٍ.",
+                isPositive: false,
+                solutions: [
+                    { text: "يَضْرِبُهُما", correct: false },
+                    { text: "يَتَجاهَلُهُما وَيُرَكِّزُ فِي الدَّرْسِ", correct: true },
+                    { text: "يَصْرُخُ عَلَيْهِما", correct: false },
+                    { text: "يُخْبِرُ المُعَلِّمَةَ إِذا كانا يَسْخَرانِ مِنْهُ", correct: true },
+                    { text: "يَبْدَأُ بِالسُّخْرِيَّةِ مِنْهُما", correct: false },
+                    { text: "يَسْأَلُ زَمِيلَيْهِ بِهُدُوءٍ: \"عَلى ماذا تَتَحَدَّثان؟\"", correct: true }
+                ],
+                completion: "أَحْسَنْتَ! لَقَدْ حَدَّدْتَ المُشْكِلَةَ وَاخْتَرْتَ الحُلولَ الْمُناسِبَةَ دُونَ أَنْ تَدَعَ الغَضَبَ يُسَيْطِرُ عَلَيْكَ!"
+            },
+            {
+                number: 2,
+                situation: "المَوْقِف: أَخَذَتْ مَجْدُ قَلَمَ زَمِيلَتِها سُهى بِدونِ إِذْنٍ، فَغَضِبَتْ سُهى غَضَبًا شَدِيدًا.",
+                correctAnswer: "نَعَم",
+                reason: "لِأَنَّ سُهى شَعَرَتْ بِمَشاعِرَ سَلْبِيَّةٍ.",
+                isPositive: false,
+                solutions: [
+                    { text: "تَضْرِبُ سُهى مَجْدًا", correct: false },
+                    { text: "تَطْلُبُ مِنْ مَجْدٍ أَنْ تُعيدَ لَها قَلَمَها", correct: true },
+                    { text: "تَطْلُبُ المُساعدة من المعلمة", correct: true },
+                    { text: "تسرق قلم مجد", correct: false }
+                ],
+                completion: "أَحْسَنْتَ! لَقَدْ حَدَّدْتَ المُشْكِلَةَ وَاخْتَرْتَ الحُلولَ الْمُناسِبَةَ بِهُدُوءٍ!"
+            },
+            {
+                number: 3,
+                situation: "المَوْقِف: الْيَوْمَ، أَعْطَتْنا المُعَلِّمَةُ الكَثِيرَ مِنَ الوَظائِفِ البَيْتِيَّةِ. أَنا مُتَحَمِّسٌ جِدًّا لِلْوُصُولِ إِلَى البَيْتِ وَالبَدْءِ بِحَلِّها كُلِّها!",
+                correctAnswer: "لا",
+                reason: "لِأَنَّ الشَّخْصَ يَشْعُرُ بِالسَّعادَةِ وَالحَماسِ، وَلَيْسَتْ هٰذِهِ مُشْكِلَةً.",
+                isPositive: true,
+                completion: "ممْتَازٌ! أَنْتَ تَفْهَمُ أَنَّ لَيْسَ كُلُّ مَوْقِفٍ يَكُونُ مُشْكِلَةً. أَحْيانًا المَشاعِرُ الإِيجابِيَّةُ تَدُلُّ عَلَى أَنَّ الْأُمُورَ تَسِيرُ عَلَى مَا يُرامِ!"
+            },
+            {
+                number: 4,
+                situation: "المَوْقِف: عِنْدَما سَأَلَتِ المُعَلِّمَةُ سُؤالًا، كانَ عُمَرُ يَعْرِفُ الإِجابَةَ فَرَفَعَ يَدَهُ، لٰكِنَّ سَعِيدًا أَجابَ بِدونِ إِذْنٍ وَقَبِلَتِ المُعَلِّمَةُ إِجابَتَهُ. شَعَرَ عُمَرُ بِالقَهْرِ وَالانْزِعاجِ.",
+                correctAnswer: "نَعَم",
+                reason: "لِأَنَّ عُمَرَ شَعَرَ بِمَشاعِرَ سَلْبِيَّةٍ.",
+                isPositive: false,
+                solutions: [
+                    { text: "يَصْرُخُ فِي الصَّفِّ", correct: false },
+                    { text: "يَنْتَظِرُ دَوْرَهُ وَيُحاوِلُ أَنْ يُشارِكَ مَرَّةً أُخْرى", correct: true },
+                    { text: "يَضْرِبُ سَعِيدًا", correct: false },
+                    { text: "يَتَحَدَّثُ مَعَ المُعَلِّمَةِ بِهُدُوءٍ وَيَقُولُ: \"أَنا رَفَعْتُ يَدِي وَكُنْتُ أَعْرِفُ الإِجابَةَ، وَشَعَرْتُ بِالانْزِعاجِ عِنْدَما أَجابَ غَيْرِي بِدونِ إِذْنٍ\"", correct: true },
+                    { text: "يَرْفُضُ المُشارَكَةَ بَعْدَ ذٰلِكَ", correct: false },
+                    { text: "يَرْفَعُ يَدَهُ مَرَّةً أُخْرى بِهُدُوءٍ", correct: true },
+                    { text: "يَسْكُتُ دَوْمًا وَلا يُحاوِلُ مَرَّةً أُخْرى", correct: false }
+                ],
+                completion: "أَحْسَنْتَ! تَعَلَّمْتَ أَنَّ الصَّبْرَ وَالهُدوءَ يُساعِدانِكَ عَلَى حَل المَشاكِلِ!"
+            },
+            {
+                number: 5,
+                situation: "المَوْقِف: تَأَخَّرَتِ الحافِلَةُ، وَكانَ الأَوْلادُ يَنْتَظِرُونَ وَيَنْظُرُونَ إِلَى السّاعَةِ بِتَوَتُّرٍ.",
+                correctAnswer: "نَعَم",
+                reason: "لِأَنَّهُمْ يَشْعُرونَ بِالتَّوَتُّرِ، وَهٰذا يَدُلُّ عَلَى وُجودِ مُشْكِلَةٍ.",
+                isPositive: false,
+                solutions: [
+                    { text: "يَتَذَمَّرُونَ وَيَشْتَكُونَ كَثِيرًا", correct: false },
+                    { text: "يَنْتَظِرُونَ بِهُدُوءٍ", correct: true },
+                    { text: "يَرْكُضُونَ فِي الشَّارِعِ", correct: false },
+                    { text: "يَسْأَلُونَ المُعَلِّمَةَ عَنِ السَّبَبِ", correct: true },
+                    { text: "يَبْدَأُونَ بِالصُّراخِ", correct: false },
+                    { text: "يَشْغَلُونَ أَنْفُسَهُمْ بِشَيْءٍ حَتّى تَصِلَ الحافِلَةُ", correct: true },
+                    { text: "يَتَشاجَرُونَ مَعَ بَعْضِهِم", correct: false }
+                ],
+                completion: "أَحْسَنْتَ! تَعَلَّمْتَ أَنَّ الهُدوءَ وَالتَّفاهُمَ يُساعِدانِ فِي التَّعامُلِ مَعَ المَشاكِلِ!"
+            },
+            {
+                number: 6,
+                situation: "المَوْقِف: أَرادَتْ نُورُ أَنْ تَسْأَلَ المُعَلِّمَةَ سُؤالًا، لٰكِنَّها بَقِيَتْ ساكِتَةً وَبَدَتْ مُتَرَدِّدَةً.",
+                correctAnswer: "نَعَم",
+                reason: "لِأَنَّها تَشْعُرُ بِالتَّرَدُّدِ وَعَدَمِ الرّاحَةِ، وَهٰذا يَدُلُّ عَلَى وُجودِ مُشْكِلَةٍ.",
+                isPositive: false,
+                solutions: [
+                    { text: "تَبْقى ساكِتَةً دَوْمًا", correct: false },
+                    { text: "تَسْأَلُ المُعَلِّمَةَ", correct: true },
+                    { text: "تَبْكي", correct: false },
+                    { text: "تَطْلُبُ مُساعَدَةً", correct: true },
+                    { text: "تَهْرُبُ", correct: false }
+                ],
+                completion: "ممْتَازٌ! تَعَلَّمْتِ أَنَّ طَلَبَ المُساعَدَةِ لَيْسَ عَيْبًا، بَلْ هُوَ شِجاعَةٌ!"
+            }
+        ];
+
+        let currentLevel = 0;
+
+        function startGame() {
+            document.getElementById('welcomeScreen').classList.remove('active');
+            document.getElementById('levelScreen').classList.add('active');
+            loadLevel();
+        }
+
+        function loadLevel() {
+            const level = levels[currentLevel];
+            const progress = ((currentLevel + 1) / levels.length) * 100;
+
+            let html = `
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: ${progress}%"></div>
+                </div>
+
+                <div class="level-title">المَرْحَلَةُ ${level.number} مِنْ ${levels.length}</div>
+
+                <div class="situation-box">
+                    <strong>المَوْقِف:</strong><br>
+                    ${level.situation}
+                </div>
+
+                <div class="question-box">
+                    هَلْ هٰذِهِ مُشْكِلَةٌ؟
+                </div>
+
+                <div class="button-group" id="answerButtons">
+                    <button class="btn btn-yes" onclick="answerQuestion(true, ${currentLevel})">نَعَم</button>
+                    <button class="btn btn-no" onclick="answerQuestion(false, ${currentLevel})">لا</button>
+                </div>
+
+                <div class="flip-card" onclick="flipCard(this)">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front">
+                            🔄 اضْغَطْ لِرُؤْيَةِ السَّبَبِ
+                        </div>
+                        <div class="flip-card-back">
+                            ${level.reason}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="feelings-section">
+                    <div class="feelings-label">بِماذا شَعَرَ الشَّخْصُ؟</div>
+                    <input type="text" class="feelings-input" id="feelingsInput" placeholder="اكْتُبْ شُعُورَكَ هُنا...">
+                </div>
+            `;
+
+            if (!level.isPositive) {
+                html += `
+                    <div class="solutions-section">
+                        <div class="solutions-instruction">
+                            🎯 اخْتَرْ لِكُلِّ حَلٍّ: هَلْ هُوَ مُناسِبٌ أَمْ غَيْرُ مُناسِبٍ؟
+                        </div>
+                        <div class="solutions-list" id="solutionsList"></div>
+                    </div>
+                `;
+            } else {
+                html += `
+                    <div class="positive-message">
+                        هٰذا المَوْقِفُ لَيْسَ مُشْكِلَةً، لِأَنَّ الشَّخْصَ يَشْعُرُ بِمَشاعِرَ إِيجابِيَّةٍ.
+                    </div>
+                    <div style="text-align: center; margin-top: 20px;">
+                        <button class="btn btn-primary" onclick="nextLevel()">المُسْتَوَى التّالي ➜</button>
+                    </div>
+                `;
+            }
+
+            html += `
+                <div class="completion-message" id="completionMessage" style="display: none;">
+                    <div class="completion-emoji">⭐</div>
+                    <div class="completion-text">${level.completion}</div>
+                    <button class="btn btn-primary" onclick="nextLevel()">المُسْتَوَى التّالي ➜</button>
+                </div>
+            `;
+
+            document.getElementById('levelScreen').innerHTML = html;
+
+            if (!level.isPositive) {
+                renderSolutions(level.solutions);
+            }
+        }
+
+        function answerQuestion(answer, levelIndex) {
+            const level = levels[levelIndex];
+            const buttons = document.getElementById('answerButtons');
+
+            const yesBtn = buttons.querySelector('.btn-yes');
+            const noBtn = buttons.querySelector('.btn-no');
+            yesBtn.disabled = true;
+            noBtn.disabled = true;
+
+            const isCorrect = (answer && level.correctAnswer === "نَعَم") || (!answer && level.correctAnswer === "لا");
+
+            const oldFeedback = document.getElementById('answerFeedback');
+            if (oldFeedback) oldFeedback.remove();
+
+            const feedbackDiv = document.createElement('div');
+            feedbackDiv.id = 'answerFeedback';
+            feedbackDiv.style.cssText = `
+                background: ${isCorrect ? 'linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%)' : 'linear-gradient(135deg, #fa709a 0%, #fee140 100%)'};
+                border-radius: 10px;
+                padding: 15px;
+                margin-bottom: 20px;
+                text-align: center;
+                font-size: 18px;
+                font-weight: bold;
+                color: #333;
+                line-height: 1.6;
+            `;
+
+            if (isCorrect) {
+                feedbackDiv.innerHTML = `
+                    <div style="font-size: 30px; margin-bottom: 10px;">✅ أَحْسَنْتَ!</div>
+                    <div>لَقَدْ أَجَبْتَ بِشَكْلٍ صَحِيحٍ!</div>
+                `;
+            } else {
+                feedbackDiv.innerHTML = `
+                    <div style="font-size: 30px; margin-bottom: 10px;">❌ حاوِلْ مَرَّةً أُخْرى</div>
+                    <div>هٰذِهِ الإِجابَةُ غَيْرُ صَحِيحَةٍ. حاوِلْ مَرَّةً أُخْرى!</div>
+                `;
+            }
+
+            buttons.insertAdjacentElement('afterend', feedbackDiv);
+
+            setTimeout(() => {
+                yesBtn.disabled = false;
+                noBtn.disabled = false;
+            }, 1500);
+        }
+
+        function flipCard(element) {
+            element.classList.toggle('flipped');
+        }
+
+        function renderSolutions(solutions) {
+            const list = document.getElementById('solutionsList');
+            if (!list) return;
+
+            list.innerHTML = '';
+
+            solutions.forEach((solution, index) => {
+                const row = document.createElement('div');
+                row.className = 'solution-row';
+                row.id = `solution-row-${index}`;
+                row.dataset.answered = 'false';
+
+                row.innerHTML = `
+                    <div class="solution-text">${solution.text}</div>
+                    <div class="solution-buttons">
+                        <button class="choice-btn choice-appropriate" onclick="checkSolution(${index}, true)">مناسب</button>
+                        <button class="choice-btn choice-inappropriate" onclick="checkSolution(${index}, false)">غير مناسب</button>
+                    </div>
+                    <div class="solution-feedback" id="solution-feedback-${index}"></div>
+                `;
+
+                list.appendChild(row);
+            });
+        }
+
+        function checkSolution(index, chosenAppropriate) {
+            const level = levels[currentLevel];
+            const solution = level.solutions[index];
+            const row = document.getElementById(`solution-row-${index}`);
+            const feedback = document.getElementById(`solution-feedback-${index}`);
+
+            if (!row || row.dataset.answered === 'true') return;
+
+            const isCorrect = solution.correct === chosenAppropriate;
+            const buttons = row.querySelectorAll('button');
+
+            buttons.forEach(btn => btn.disabled = true);
+
+            if (isCorrect) {
+                row.classList.remove('incorrect');
+                row.classList.add('correct');
+                row.dataset.answered = 'true';
+                feedback.textContent = '✅ إجابة صحيحة';
+                feedback.style.color = '#2e7d32';
+            } else {
+                row.classList.remove('correct');
+                row.classList.add('incorrect');
+                feedback.textContent = '❌ حاوِلْ مَرَّةً أُخْرى';
+                feedback.style.color = '#c62828';
+
+                setTimeout(() => {
+                    row.classList.remove('incorrect');
+                    feedback.textContent = '';
+                    buttons.forEach(btn => btn.disabled = false);
+                }, 1500);
+            }
+
+            checkCompletion();
+        }
+
+        function checkCompletion() {
+            const rows = document.querySelectorAll('.solution-row');
+            if (!rows.length) return;
+
+            const allAnswered = Array.from(rows).every(row => row.dataset.answered === 'true');
+
+            if (allAnswered) {
+                setTimeout(() => {
+                    const msg = document.getElementById('completionMessage');
+                    if (msg) msg.style.display = 'block';
+                }, 500);
+            }
+        }
+
+        function nextLevel() {
+            currentLevel++;
+            if (currentLevel < levels.length) {
+                const levelScreen = document.getElementById('levelScreen');
+                if (levelScreen) {
+                    levelScreen.innerHTML = '';
+                    loadLevel();
+                }
+            } else {
+                const levelScreen = document.getElementById('levelScreen');
+                const endScreen = document.getElementById('endScreen');
+                if (levelScreen) levelScreen.classList.remove('active');
+                if (endScreen) endScreen.classList.add('active');
+            }
+        }
+    </script>
+</body>
+</html>
